@@ -24,10 +24,10 @@ python -m flask --app app run
 python watcher.py ./staging
 
 ## Live Demo
-https://PASTE-YOUR-RENDER-LINK-HERE.onrender.com
+https://eshaaslamm.pythonanywhere.com
 
 ## Repository
-https://github.com/PASTE-YOUR-GITHUB-USERNAME/dlp-merkle
+https://github.com/i242097-ai/dlp-merkle
 
 ## Documentation
 Technical report: docs/report.pdf
