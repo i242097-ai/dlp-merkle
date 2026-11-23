@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Merkle DLP Gateway</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:sans-serif;max-width:800px;margin:auto;padding:16px}
+.card{border:1px solid #ccc;border-radius:8px;padding:14px;margin:12px 0}
+.BLOCK{color:#fff;background:#c0392b;padding:8px;border-radius:6px}
+.ALLOW{color:#fff;background:#27ae60;padding:8px;border-radius:6px}
+.guide{background:#fffbe6}</style></head><body>
+<h1>🛡️ Merkle-Tree DLP Gateway</h1>
+<div class="card guide"><b>Guided walkthrough</b><ol>
+<li>Admin: ek "secret" source file blacklist mein add karo (sirf hashes store hote hain).</li>
+<li>Same file "Outbound Gateway" mein upload karo → <b>BLOCK</b> (exact match).</li>
+<li>File mein 1-2 lines badal kar dobara upload karo → <b>BLOCK</b> (partial match).</li>
+<li>Koi nayi file upload karo → <b>ALLOW</b>.</li></ol></div>
+
+<div class="card"><h3>1. Admin: Blacklist <span title="Sirf Merkle leaf hashes store hote hain, asal code nahi">ⓘ</span></h3>
+<input id="tok" placeholder="Admin token" type="password"> <input type="file" id="bf">
+<button onclick="addBl()">Add to blacklist</button> <div id="bl"></div></div>
+
+<div class="card"><h3>2. Outbound Gateway <span title="Employee ki bhejne wali file yahan check hoti hai">ⓘ</span></h3>
+<input type="file" id="sf"> <button onclick="scan()">Scan & Send</button><div id="res"></div></div>
+
+<div class="card"><h3>3. Audit Log</h3><pre id="log"></pre></div>
+<script>
+async function addBl(){const fd=new FormData();fd.append("file",bf.files[0]);
+ const r=await fetch("/api/blacklist",{method:"POST",headers:{"X-Admin-Token":tok.value},body:fd});
+ bl.textContent=r.ok?"Added ✔":"Unauthorized ✘";load()}
+async function scan(){const fd=new FormData();fd.append("file",sf.files[0]);
+ const j=await(await fetch("/api/scan",{method:"POST",body:fd})).json();
+ res.innerHTML=`<p class="${j.verdict}">${j.verdict}</p><pre>${JSON.stringify(j.matches,null,2)}</pre>`;load()}
+async function load(){const a=await(await fetch("/api/audit")).json();
+ log.textContent=a.map(x=>new Date(x.ts*1000).toLocaleString()+" | "+x.fname+" | "+x.verdict).join("\n")}
+load()</script></body></html>
