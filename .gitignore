@@ -1,0 +1,8 @@
+venv/
+dlp.db
+quarantine/
+staging/
+__pycache__/
+secret.py
+edited.py
+safe.py
