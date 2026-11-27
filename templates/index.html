@@ -7,16 +7,16 @@
 .guide{background:#fffbe6}</style></head><body>
 <h1>🛡️ Merkle-Tree DLP Gateway</h1>
 <div class="card guide"><b>Guided walkthrough</b><ol>
-<li>Admin: ek "secret" source file blacklist mein add karo (sirf hashes store hote hain).</li>
-<li>Same file "Outbound Gateway" mein upload karo → <b>BLOCK</b> (exact match).</li>
-<li>File mein 1-2 lines badal kar dobara upload karo → <b>BLOCK</b> (partial match).</li>
-<li>Koi nayi file upload karo → <b>ALLOW</b>.</li></ol></div>
+<li>Admin: add a secret source file to the blacklist (only hashes are stored).</li>
+<li>Upload the same file in "Outbound Gateway" → <b>BLOCK</b> (exact match).</li>
+<li>Change 1-2 lines in the file and upload it again → <b>BLOCK</b> (partial match).</li>
+<li>Upload a new, different file → <b>ALLOW</b>.</li></ol></div>
 
-<div class="card"><h3>1. Admin: Blacklist <span title="Sirf Merkle leaf hashes store hote hain, asal code nahi">ⓘ</span></h3>
+<div class="card"><h3>1. Admin: Blacklist <span title="Only Merkle leaf hashes are stored, never the original code">ⓘ</span></h3>
 <input id="tok" placeholder="Admin token" type="password"> <input type="file" id="bf">
 <button onclick="addBl()">Add to blacklist</button> <div id="bl"></div></div>
 
-<div class="card"><h3>2. Outbound Gateway <span title="Employee ki bhejne wali file yahan check hoti hai">ⓘ</span></h3>
+<div class="card"><h3>2. Outbound Gateway <span title="Files that an employee wants to send out are checked here">ⓘ</span></h3>
 <input type="file" id="sf"> <button onclick="scan()">Scan & Send</button><div id="res"></div></div>
 
 <div class="card"><h3>3. Audit Log</h3><pre id="log"></pre></div>
