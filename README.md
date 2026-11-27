@@ -30,7 +30,7 @@ https://eshaaslamm.pythonanywhere.com
 https://github.com/i242097-ai/dlp-merkle
 
 ## Documentation
-Technical report: docs/report.pdf
+Technical report: info_report.pdf
 
 ## Team
 - Esha
