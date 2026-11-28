@@ -27,7 +27,7 @@ original source code.
    otherwise ALLOW. Both decisions are written to the audit log.
 
 ## Run locally
-```bash
+```
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
@@ -38,7 +38,7 @@ python -m flask --app app run
 Open http://localhost:5000, enter the admin token and add a secret file to the blacklist.
 Then, in a second terminal, start the file gateway:
 
-```bash
+```
 python watcher.py ./staging
 ```
 
@@ -54,7 +54,7 @@ Files copied into `./staging` are scanned automatically. You can also upload fil
 
 ## Security evaluation
 Run the simulated attacks (the blacklist must contain `secret.py`):
-```bash
+```
 python attacks.py
 ```
 
@@ -73,7 +73,7 @@ Known limitations: password-protected archives, encryption, other encodings (hex
 3 layers of nesting can still bypass detection.
 
 ## Security vs. usability
-```bash
+```
 python measure.py
 ```
 For a 1.6 MB file, line mode takes about 223 ms and stores about 1992 KB of hashes, while block mode takes
@@ -90,6 +90,6 @@ https://github.com/i242097-ai/dlp-merkle
 Technical report: [info_report.pdf](info_report.pdf)
 
 ## Team
-- Esha Aslam
-- Fatima Azhar
-- Saira Irfan
+- Esha
+- Fatima
+- Saira
