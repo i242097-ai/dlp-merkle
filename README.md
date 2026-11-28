@@ -1,5 +1,5 @@
 # Merkle-Tree Hash-Based DLP Gateway
-CS-3002 Information Security Term Project
+
 
 ## What it does
 Detects and blocks exfiltration of proprietary source code using
