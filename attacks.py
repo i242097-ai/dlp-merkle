@@ -5,7 +5,7 @@ orig = open("secret.py", "rb").read()
 
 def make_zip(data):
     buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w") as z:
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("x.py", data)
     return buf.getvalue()
 

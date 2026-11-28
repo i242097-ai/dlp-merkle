@@ -1,32 +1,53 @@
-<!doctype html><html><head><meta charset="utf-8"><title>Merkle DLP Gateway</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Merkle DLP Gateway</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>body{font-family:sans-serif;max-width:800px;margin:auto;padding:16px}
-.card{border:1px solid #ccc;border-radius:8px;padding:14px;margin:12px 0}
-.BLOCK{color:#fff;background:#c0392b;padding:8px;border-radius:6px}
-.ALLOW{color:#fff;background:#27ae60;padding:8px;border-radius:6px}
-.guide{background:#fffbe6}</style></head><body>
-<h1>🛡️ Merkle-Tree DLP Gateway</h1>
-<div class="card guide"><b>Guided walkthrough</b><ol>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head><body class="bg-light">
+<nav class="navbar navbar-dark bg-dark mb-4"><div class="container">
+<span class="navbar-brand">🛡️ Merkle-Tree DLP Gateway</span></div></nav>
+<div class="container" style="max-width:860px">
+
+<div class="alert alert-warning"><h5 class="alert-heading">Guided walkthrough</h5>
+<ol class="mb-0">
 <li>Admin: add a secret source file to the blacklist (only hashes are stored).</li>
 <li>Upload the same file in "Outbound Gateway" → <b>BLOCK</b> (exact match).</li>
 <li>Change 1-2 lines in the file and upload it again → <b>BLOCK</b> (partial match).</li>
-<li>Upload a new, different file → <b>ALLOW</b>.</li></ol></div>
+<li>Upload a new, different file → <b>ALLOW</b>.</li>
+<li>Hide the file in Base64 or a zip and upload it → still <b>BLOCK</b>.</li></ol></div>
 
-<div class="card"><h3>1. Admin: Blacklist <span title="Only Merkle leaf hashes are stored, never the original code">ⓘ</span></h3>
-<input id="tok" placeholder="Admin token" type="password"> <input type="file" id="bf">
-<button onclick="addBl()">Add to blacklist</button> <div id="bl"></div></div>
+<div class="card mb-3 shadow-sm"><div class="card-header fw-bold">1. Admin: Blacklist
+<span data-bs-toggle="tooltip" title="Only Merkle leaf hashes are stored, never the original code" style="cursor:help">ⓘ</span></div>
+<div class="card-body"><div class="row g-2">
+<div class="col-md-4"><input id="tok" type="password" class="form-control" placeholder="Admin token"></div>
+<div class="col-md-5"><input id="bf" type="file" class="form-control"></div>
+<div class="col-md-3 d-grid"><button class="btn btn-primary" onclick="addBl()">Add to blacklist</button></div>
+</div><div id="bl" class="mt-2 fw-bold"></div></div></div>
 
-<div class="card"><h3>2. Outbound Gateway <span title="Files that an employee wants to send out are checked here">ⓘ</span></h3>
-<input type="file" id="sf"> <button onclick="scan()">Scan & Send</button><div id="res"></div></div>
+<div class="card mb-3 shadow-sm"><div class="card-header fw-bold">2. Outbound Gateway
+<span data-bs-toggle="tooltip" title="Files that an employee wants to send out are checked here" style="cursor:help">ⓘ</span></div>
+<div class="card-body"><div class="row g-2">
+<div class="col-md-9"><input id="sf" type="file" class="form-control"></div>
+<div class="col-md-3 d-grid"><button class="btn btn-danger" onclick="scan()">Scan &amp; Send</button></div>
+</div><div id="res" class="mt-3"></div></div></div>
 
-<div class="card"><h3>3. Audit Log</h3><pre id="log"></pre></div>
+<div class="card mb-4 shadow-sm"><div class="card-header fw-bold">3. Audit Log</div>
+<div class="card-body"><pre id="log" class="mb-0 small"></pre></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-async function addBl(){const fd=new FormData();fd.append("file",bf.files[0]);
+document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(e=>new bootstrap.Tooltip(e));
+async function addBl(){
+ if(!bf.files[0]){bl.textContent="Choose a file first";return}
+ const fd=new FormData();fd.append("file",bf.files[0]);
  const r=await fetch("/api/blacklist",{method:"POST",headers:{"X-Admin-Token":tok.value},body:fd});
  bl.textContent=r.ok?"Added ✔":"Unauthorized ✘";load()}
-async function scan(){const fd=new FormData();fd.append("file",sf.files[0]);
+async function scan(){
+ if(!sf.files[0]){res.textContent="Choose a file first";return}
+ const fd=new FormData();fd.append("file",sf.files[0]);
  const j=await(await fetch("/api/scan",{method:"POST",body:fd})).json();
- res.innerHTML=`<p class="${j.verdict}">${j.verdict}</p><pre>${JSON.stringify(j.matches,null,2)}</pre>`;load()}
+ res.innerHTML=`<div class="alert ${j.verdict==="BLOCK"?"alert-danger":"alert-success"} fw-bold mb-2">${j.verdict}</div><pre>${JSON.stringify(j.matches,null,2)}</pre>`;load()}
 async function load(){const a=await(await fetch("/api/audit")).json();
  log.textContent=a.map(x=>new Date(x.ts*1000).toLocaleString()+" | "+x.fname+" | "+x.verdict).join("\n")}
-load()</script></body></html>
+load()
+</script></body></html>

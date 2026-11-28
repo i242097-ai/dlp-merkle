@@ -1,4 +1,4 @@
-import os, json, sqlite3, time, hmac
+import os, json, sqlite3, time, hmac, io, re, base64, zipfile
 from flask import Flask, request, jsonify, render_template
 import merkle as m
 
@@ -13,7 +13,7 @@ def db():
                        CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, ts REAL, fname TEXT, verdict TEXT, detail TEXT);""")
     return c
 
-def scan_bytes(data):
+def scan_one(data):
     con, hits = db(), []
     for mode in ("line", "block"):
         lv = m.leaves(data, mode)
@@ -28,6 +28,42 @@ def scan_bytes(data):
             if score >= THRESH:
                 hits.append(dict(file=row["name"], mode=mode, score=round(score, 2), type="partial"))
     return hits
+
+MAX_DEPTH = 3                       # decode/unzip at most 3 layers (stops zip bombs)
+MAX_UNZIPPED = 20 * 1024 * 1024     # total unzipped size limit (20MB)
+
+def expand(data, depth=0):
+    """Return the file plus any hidden content: Base64-decoded text and zip members."""
+    out = [data]
+    if depth >= MAX_DEPTH:
+        return out
+    try:                                            # 1) ZIP archive -> scan every file inside
+        if zipfile.is_zipfile(io.BytesIO(data)):
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                total = 0
+                for info in z.infolist()[:20]:
+                    total += info.file_size
+                    if info.is_dir() or total > MAX_UNZIPPED:
+                        continue
+                    out += expand(z.read(info), depth + 1)
+    except Exception:
+        pass
+    s = re.sub(rb"\s+", b"", data)
+    if len(s) >= 40 and re.fullmatch(rb"[A-Za-z0-9+/=]+", s):   # 2) Base64 text -> decode and scan
+        try:
+            out += expand(base64.b64decode(s, validate=True), depth + 1)
+        except Exception:
+            pass
+    return out
+
+def scan_bytes(data):
+    best = {}
+    for variant in expand(data):
+        for h in scan_one(variant):
+            k = (h["file"], h["mode"])
+            if k not in best or h["score"] > best[k]["score"]:
+                best[k] = h
+    return list(best.values())
 
 @app.get("/")
 def index(): return render_template("index.html")
